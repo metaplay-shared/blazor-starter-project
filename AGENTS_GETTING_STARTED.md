@@ -91,7 +91,7 @@ Download the version the starter project is built against. Do not pick a newer o
 and pre-built files are made for this one.
 
 ```bash
-metaplay init sdk --sdk-version=39.1
+metaplay init sdk --sdk-version=39
 ```
 
 If the command says the terms have not been accepted, send the user back to the portal (step 3). It also
@@ -101,7 +101,7 @@ explicitly told you to.
 Sharing the SDK publicly is not allowed, so never commit `MetaplaySDK/` to a public repository; committing
 it to a private one is fine.
 
-**Check:** `sdkVersion` in `MetaplaySDK/version.yaml` starts with `39.1`.
+**Check:** `sdkVersion` in `MetaplaySDK/version.yaml` starts with `39.`.
 
 ## 5. Build the game
 
