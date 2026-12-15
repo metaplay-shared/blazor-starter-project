@@ -13,6 +13,7 @@ files as they are: `WebClientBase/`, the browser test harness and its base class
 - [`docs/project-structure.md`](docs/project-structure.md): the projects, and the files games share.
 - [`docs/web-client.md`](docs/web-client.md): the web client: offline mode, the start query, the frame loop,
   rendering, the client service, connection handling and styles.
+- [`docs/screen-layout.md`](docs/screen-layout.md): how to lay out a game screen.
 - [`docs/testing.md`](docs/testing.md): the test layers, the E2E harness and how a browser test is written.
 - [`docs/publishing.md`](docs/publishing.md): the published client, deploying, the LAN and installing as an app.
 - [`docs/design/`](docs/design/overview.md): the game's own design documentation.
@@ -128,6 +129,13 @@ run it from a worktree when that checkout's own stack is running by hand. Either
 that the web client answering on the port is the one this tree built, and fails with the reason if not.
 `python3 run_e2e.py --help` lists the rest.
 
+### Keeping tests fast
+
+Treat a slower test suite as a problem. When a change makes an existing test slower, or adds more run time than its
+new tests need, fix that in the same change. A browser test that takes much longer than the others needs a reason,
+such as a server wait it has to sit through. Before adding or changing a browser test, read the rules in
+[`docs/testing.md`](docs/testing.md#keeping-the-suite-fast).
+
 ## Gotchas
 
 - **Build the WebClient after changing it.** Its `net10.0-browser` target framework is what gives the SDK
@@ -151,6 +159,8 @@ that the web client answering on the port is the one this tree built, and fails 
 - **Restart a running web client after building it from elsewhere.** The dev server reads the client's asset list
   once, when it starts, so it cannot serve a client rebuilt underneath it. A build by the running `dotnet watch`
   needs no restart.
+- **A Chromium you start yourself has WebGL only with the switches in `WebClient.Tests/BrowserGpu.cs`** (GPU) or
+  `--enable-unsafe-swiftshader` (software). `E2E_SOFTWARE_WEBGL=1` keeps the test browsers in software.
 - **Stopping `dotnet run` by killing it leaves the app it started running, holding its port.** Free a port by its
   owner (`lsof -ti:5290`) before trusting a run against it. `run_e2e.py` uses free ports and stops what it starts.
 - **A persisted entity's table comes from the `[Table]` attribute on its persisted class.** Declaring a `DbSet` for
@@ -165,6 +175,8 @@ that the web client answering on the port is the one this tree built, and fails 
   styles, in `WebClientBase/wwwroot/css/app-base.css`, hold the display font, the reset and the `mp-` classes of
   `WebClientBase`'s components. Take colors from the theme's CSS variables (`--bg-primary`, `--accent-blue`, ...).
   See [`docs/web-client.md`](docs/web-client.md#styles).
+- Lay out screens by [`docs/screen-layout.md`](docs/screen-layout.md): they do not scroll or zoom, and the play area
+  takes most of the screen.
 - Explicit typing; avoid `var`. Iterate dictionaries with tuples: `foreach ((KeyType k, ValueType v) in dict)`.
 - Comments describe the code's current behavior — never narrate the change or prior state.
 - Prefer Read / Glob / Grep over `cat` / `find` / `grep`; reserve the shell for real commands.

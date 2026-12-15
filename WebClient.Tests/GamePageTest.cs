@@ -1,5 +1,4 @@
 using Microsoft.Playwright;
-using Microsoft.Playwright.NUnit;
 using NUnit.Framework.Interfaces;
 using System.Diagnostics;
 using System.Text.Json;
@@ -11,7 +10,7 @@ namespace WebClient.Tests;
 /// The base of the browser fixtures: where the client under test is, a check that it is this build, and a check after
 /// each test that it did not stop with an error.
 /// </summary>
-public abstract class GamePageTest : PageTest
+public abstract class GamePageTest : PageTestBase
 {
     /// <summary>
     /// The client under test's origin: the dev server's port from <c>WebClient/Properties/launchSettings.json</c>, or
@@ -101,7 +100,7 @@ public abstract class GamePageTest : PageTest
         => ExpectTestStateAsync(page, state => state.ConnectionStatus == "Connected", "a started session", timeoutMs);
 
     /// <summary>The client in offline mode. A test that opens it calls <see cref="ExpectNoGameServerConnections"/>.</summary>
-    protected static readonly string OfflineUrl = ClientUrl(query: "offline");
+    protected static string OfflineUrl => ClientUrl(query: "offline");
 
     /// <summary>
     /// Wait until the number <paramref name="counter"/> shows is at least <paramref name="atLeast"/>, and fail with
@@ -230,5 +229,47 @@ public abstract class GamePageTest : PageTest
             foreach (string entry in entries)
                 TestContext.Out.WriteLine("[client]   " + entry);
         }
+    }
+
+    /// <summary>
+    /// The window sizes the game supports, which <see cref="ExpectScreenFitsAsync"/> checks a screen at. A desktop
+    /// browser window to start with: list the sizes of the devices the game targets, such as a phone upright and
+    /// sideways.
+    /// </summary>
+    protected static readonly (int Width, int Height)[] SupportedWindowSizes = [(1280, 720)];
+
+    /// <summary>
+    /// The most, in pixels, by which <c>.mp-screen</c> or the page is taller or wider than what it shows. 0 or less
+    /// when both fit.
+    /// </summary>
+    private const string MeasureOverflowScript =
+        """
+        () => {
+            const screen = document.querySelector('.mp-screen');
+            const page = document.scrollingElement;
+            return Math.max(
+                screen.scrollHeight - screen.clientHeight,
+                screen.scrollWidth - screen.clientWidth,
+                page.scrollHeight - page.clientHeight,
+                page.scrollWidth - page.clientWidth);
+        }
+        """;
+
+    /// <summary>
+    /// Checks that the screen <paramref name="page"/> shows fits each of <see cref="SupportedWindowSizes"/>. Call it
+    /// from each screen's test once the screen is up.
+    /// </summary>
+    protected static async Task ExpectScreenFitsAsync(IPage page)
+    {
+        List<string> overflows = [];
+        foreach ((int width, int height) in SupportedWindowSizes)
+        {
+            await page.SetViewportSizeAsync(width, height);
+            int overflow = await page.EvaluateAsync<int>(MeasureOverflowScript);
+            if (overflow > 0)
+                overflows.Add($"{width}x{height} by {overflow} px");
+        }
+
+        Assert.That(overflows, Is.Empty, $"The screen overflows the window at {string.Join(", ", overflows)}.");
     }
 }

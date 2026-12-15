@@ -44,15 +44,23 @@ config class changes:** `dotnet run --project tools/GameConfigGen`.
 
 The mode is the SDK's `offline` web client environment, whose empty `ServerHost` is what the SDK reads as offline. It
 is never detected from the page, so `?offline` is the only way in. The offline player is kept in the browser's
-`localStorage` between reloads; Reset deletes it.
+`localStorage` between reloads, and Reset deletes it. The client service's `IsOfflineMode` tells whether the client
+runs in offline mode.
 
 ## The start query
 
 The SDK reads the page's query once, at startup: `?offline`, and `?wsPort=` and `?cdnPort=`, which point the local
 environment at a server on other ports. In-app links and navigations go to plain paths, so the address loses that
 query. To reload, call `StartPage.Reload` (`WebClientBase/Services/StartPage.cs`): it reloads at the app root with
-the query the page was loaded with. Read the game's own query settings once at startup too, so they hold on pages
-reached later.
+the query the page was loaded with.
+
+Read the game's own query settings, such as a test's shorter timer, from `StartPage.Query`, the parsed query the page
+was loaded with, so they hold on pages reached later:
+
+```csharp
+int? beatMs = StartPage.Query.GetNonNegativeInt("beat");  // ?beat=200 gives 200, absent or not a number gives null
+bool devTools = StartPage.Query.Has("dev", "tools");      // true for ?dev=tools, also next to other dev= values
+```
 
 ## Frame loop
 
@@ -80,6 +88,15 @@ connection status changes and after a client action. Any other change the UI sho
 action, on the player model or another entity's model, must then reach the UI through `RequestRender()`, typically
 called from a model client listener such as the service's `IPlayerModelClientListener` members.
 
+## Dialogs
+
+`WebClientBase/Components/GameDialog.razor` is a modal dialog. Render it only while it is open, and put the panel the
+player sees inside it. The screen behind it is inert, Tab stays inside it, a control that appears later takes focus,
+and focus goes back to the control that opened it when it closes. With `OnClose`, Escape and a press on the dimmed
+area call it. Without `OnClose`, the player cannot dismiss the dialog, and it reopens if the browser closes it. Its
+class (`Class`) restyles the dimmed area, which is the dialog element itself. A `Topmost` dialog stays above the ones
+that open after it: `ConnectionOverlay` uses one, so a lost connection shows over a game's dialog.
+
 ## The client service
 
 `WebClient/Services/MetaplayClientService.cs` is the game's client service. It derives from
@@ -89,10 +106,16 @@ called from a model client listener such as the service's `IPlayerModelClientLis
   threw. The SDK sends it at the start of the next frame.
 - `OnSessionStarted` is where the game wires up its model listeners. `OnSessionEnded` is where it drops what
   belonged to the session, such as requests whose responses will not arrive.
-- `IsUnhealthy` is set while the session's connection is degraded and the SDK tries to restore it. The debug bar
-  then says "Unhealthy", and the game stays usable, because the restore often succeeds.
+- `IsUnhealthy` is set while the session's connection is degraded and the SDK tries to restore it. `ConnectionWarning`
+  then says "Connection unhealthy", and the game stays usable, because the restore often succeeds.
 - `Reset()` disconnects and deletes the credentials and the offline player. Reload afterwards to start as a new
   player.
+
+## Startup screen
+
+`wwwroot/index.html` shows a startup screen while the runtime downloads, with a progress bar, and `StartupSplash`
+shows the same screen until the first session has a player. Both use `.mp-startup`, so a game styles the two in its
+own CSS, and can add its own elements to the one in `index.html`.
 
 ## Connection handling
 
@@ -104,13 +127,24 @@ layout a page uses.
 What happens after a loss follows the SDK's `ConnectionLostEvent`. When its `AutoReconnectRecommended` is set, the
 client reconnects on its own, with a "Reconnecting…" dialog, up to three times in a row and waiting longer each time.
 Otherwise the dialog shows the SDK's reason (`EnglishLocalizedReason`) and waits for the player: it offers
-"Reconnect" when `IsRetryable` says reconnecting can help, "Play here" when another tab or device took over the
+"Reconnect" when the service's `CanReconnect` says reconnecting can help, "Play here" when another tab or device took over the
 session (`ConnectionLostReason.LoggedInElsewhere`), and "Reload" when the client is too old for the server. A desync
 of a multiplayer entity's model is a game bug, and gets the SDK's default handling: the dialog offers Reconnect,
 which fetches a fresh model.
 
+If `CreateClient` throws, the dialog says "Could not start" and offers Reload, and the browser console shows the
+exception. The service creates the client only once per page, so fix the error and reload.
+
 To reconnect on the client's own in more cases, override `ShouldReconnectAutomatically` in
 `WebClient/Services/MetaplayClientService.cs`, and to change how many times in a row, `MaxAutoReconnects`.
+
+The SDK does not recommend reconnecting after a network failure, so the dialog waits for the player.
+`MetaplayClientServiceBase` then reconnects without the player when the page shows again. A hidden page notices a loss
+only once it shows, so a return also counts for a network failure in the minute after it. It never reconnects a
+session another tab or device took, one the server ended, or a failure on the client itself
+(`WebClientBase/Services/ReconnectRules.cs`). A player who goes on in another tab after a network failure, and then
+shows this one again, moves the session back here. The network coming back alone does not reconnect, because nobody
+may be at the page.
 
 ## Styles
 
@@ -118,14 +152,16 @@ The styles are plain CSS, with no CSS framework. Text uses the system's UI font,
 the client, so the page loads no styles or fonts from another origin.
 
 - `WebClientBase/wwwroot/css/app-base.css` holds the base styles: the display font (Lilita One, in
-  `WebClientBase/wwwroot/fonts/` with its license), a short element reset, the page frame, the motion toolkit
-  (`.font-display`, `.animate-*`, `.btn-glossy`) and the styles of `WebClientBase`'s components, whose classes are
-  prefixed `mp-`.
+  `WebClientBase/wwwroot/fonts/` with its license), a short element reset, the page frame, which does not scroll, zoom
+  or select text, the motion toolkit (`.font-display`, `.animate-*`, `.btn-glossy`) and the styles of
+  `WebClientBase`'s components, whose classes are prefixed `mp-`.
 - `WebClient/wwwroot/app.css` holds the game's styles. It loads after `app-base.css`, so its rules win over the base
   styles at equal specificity.
-- The colors are the theme's: `ThemeColors` in `WebClient/Program.cs` sets them, and `App.razor` renders them into
-  the page as CSS variables (`--bg-primary`, `--text-secondary`, `--accent-blue`, ...). Use the variables rather than
-  color values, so a theme change reaches all screens.
+- The colors are the theme's CSS variables (`--bg-primary`, `--text-secondary`, `--accent-blue`, ...), which
+  `app-base.css` gives defaults and `app.css` sets for the game. Use the variables rather than color values, so a
+  theme change reaches all screens.
+
+How to lay out a screen is in [`screen-layout.md`](screen-layout.md).
 
 ## Running it
 

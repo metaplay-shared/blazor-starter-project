@@ -20,6 +20,9 @@ A plain `dotnet build` does not produce a self-contained `wwwroot` (`index.html`
 through a manifest, not copied), so serving or deploying the client needs a publish. A Blazor WebAssembly app cannot be
 opened from `file://`; serve the published `wwwroot` over HTTP.
 
+The client needs Chromium 114, Safari 17 or Firefox 125 or later. If you wrap it with Capacitor, set
+`android.minWebViewVersion` to 114, since the default is 60.
+
 ## Deploying to the cloud
 
 The game server and the web client deploy separately: the server image does not contain the client.
@@ -98,6 +101,10 @@ web app: `display: standalone`, theme and background colors, and icons. Chromium
 button in the address bar, and the installed app opens in its own window without browser chrome. Installing needs a
 secure origin: `localhost` or HTTPS. There is no service worker, so the app needs a network.
 
-The icons are in `WebClient/wwwroot/icons/`. The manifest references them by absolute paths (`/icons/...`), so a
-client-side route does not resolve them elsewhere. Restart the dev server after changing them; a running one does not
-serve new `wwwroot` files.
+On iOS, add the app with Safari's Share, then Add to Home Screen. Its icon is
+`WebClient/wwwroot/icons/apple-touch-icon.png` (180x180, opaque, because iOS fills transparency with black). iOS keeps
+the icon from when the app was added, so add the app again after changing it.
+
+The icons are in `WebClient/wwwroot/icons/`. The manifest and `index.html` reference them by absolute paths
+(`/icons/...`), so a client-side route does not resolve them elsewhere. Restart the dev server after changing them; a
+running one does not serve new `wwwroot` files.

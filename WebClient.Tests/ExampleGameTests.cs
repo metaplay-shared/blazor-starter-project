@@ -15,7 +15,7 @@ namespace WebClient.Tests;
 [TestFixture]
 public class ExampleGameTests : GamePageTest
 {
-    private static readonly string BaseUrl = ClientUrl();
+    private static string BaseUrl => ClientUrl();
 
     /// <summary>
     /// Open the game against the game server, or in offline mode against the built-in game config archive.

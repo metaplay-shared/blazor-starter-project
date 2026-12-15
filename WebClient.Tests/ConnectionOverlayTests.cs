@@ -14,7 +14,7 @@ namespace WebClient.Tests;
 [TestFixture]
 public class ConnectionOverlayTests : GamePageTest
 {
-    private static readonly string BaseUrl = ClientUrl();
+    private static string BaseUrl => ClientUrl();
 
     private static ILocator Dialog(IPage page, string name) => page.GetByRole(AriaRole.Alertdialog, new() { Name = name });
 
@@ -78,10 +78,10 @@ public class ConnectionOverlayTests : GamePageTest
     /// <summary>
     /// A first connection that fails shows the startup splash while it tries, then a dialog the player can retry from.
     /// Before the first session there is no game to show a "Reconnecting…" dialog over, so the retries stay behind the
-    /// splash.
+    /// splash. When the page comes back, the client tries again without the player.
     /// </summary>
     [Test]
-    public async Task FirstConnectionRefused_ShowsTheSplashThenADialog()
+    public async Task FirstConnectionRefused_ShowsTheSplashThenADialog_AndRetriesOnReturn()
     {
         // No game server on that port, so the connection is refused. The asset CDN is the stack's own.
         await Page.GotoAsync($"{ClientOrigin}/?wsPort={UnusedPort()}&cdnPort={E2EStack.CdnPort}");
@@ -100,5 +100,73 @@ public class ConnectionOverlayTests : GamePageTest
         }
 
         await Expect(dialog.GetByRole(AriaRole.Button, new() { Name = "Reconnect" })).ToBeVisibleAsync();
+
+        // The page hides, then comes back with resume alone, as on Android Chrome. The SDK must report it shown.
+        Task<string> reconnectedAsShown = WaitForLog(Page, "Reconnecting as the page showed again");
+        await HideAsync(Page);
+        await ShowAsync(Page, "resume");
+        await reconnectedAsShown.WaitAsync(TimeSpan.FromSeconds(5));
+        await Expect(dialog).ToHaveCountAsync(0, new() { Timeout = 5000 });
+        await Expect(splash).ToBeVisibleAsync();
+    }
+
+    /// <summary>
+    /// The page comes back while the client is still connecting, and that attempt then fails, as when a phone wakes
+    /// before its network. The client tries again at once if the page still shows, and otherwise when it shows again.
+    /// </summary>
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task PageBackWhileConnecting_RetriesOnceTheConnectionIsLost(bool hiddenAtTheLoss)
+    {
+        Task<string> retried = WaitForLog(Page, "Reconnecting after a loss soon after the page showed again");
+        await Page.GotoAsync($"{ClientOrigin}/?wsPort={UnusedPort()}&cdnPort={E2EStack.CdnPort}");
+        await Expect(Page.GetByTestId("startup-splash")).ToBeVisibleAsync(new() { Timeout = 20000 });
+        await ExpectTestStateAsync(Page, state => state.ConnectionStatus == "Connecting", "connecting");
+        ILocator dialog = Dialog(Page, "Disconnected");
+        await Expect(dialog).ToHaveCountAsync(0);
+
+        await HideAsync(Page);
+        await ShowAsync(Page);
+        if (!hiddenAtTheLoss)
+        {
+            await retried.WaitAsync(TimeSpan.FromSeconds(60));
+            return;
+        }
+
+        // A hidden page waits until it shows again.
+        await HideAsync(Page);
+        await Expect(dialog).ToBeVisibleAsync(new() { Timeout = 60000 });
+        await Page.WaitForTimeoutAsync(2000);
+        Assert.That(retried.IsCompleted, Is.False, "the client reconnected while the page was hidden");
+
+        Task<string> retriedAsShown = WaitForLog(Page, "Reconnecting as the page showed again");
+        await ShowAsync(Page);
+        await retriedAsShown.WaitAsync(TimeSpan.FromSeconds(5));
+        await Expect(dialog).ToHaveCountAsync(0, new() { Timeout = 5000 });
+    }
+
+    /// <summary>Makes the page report itself hidden, as when the player switches away.</summary>
+    private static Task HideAsync(IPage page) => page.EvaluateAsync("""
+        () => {
+            Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
+            Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+            document.dispatchEvent(new Event('visibilitychange'));
+        }
+        """);
+
+    /// <summary>Undoes <see cref="HideAsync"/>, and fires <paramref name="eventName"/>.</summary>
+    private static Task ShowAsync(IPage page, string eventName = "visibilitychange") =>
+        page.EvaluateAsync($"() => {{ delete document.visibilityState; delete document.hidden; document.dispatchEvent(new Event('{eventName}')); }}");
+
+    /// <summary>Completes with the first console line containing <paramref name="text"/>.</summary>
+    private static Task<string> WaitForLog(IPage page, string text)
+    {
+        TaskCompletionSource<string> logged = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        page.Console += (_, message) =>
+        {
+            if (message.Text.Contains(text))
+                logged.TrySetResult(message.Text);
+        };
+        return logged.Task;
     }
 }

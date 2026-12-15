@@ -11,7 +11,7 @@ The projects of the starter project, and which of its files a game built from it
 | `Backend/Server/` | The game server. Code only the server runs lives here (namespace `Game.Server.*`). Its runtime options are in `Config/` ([`README.md`](../Backend/Server/Config/README.md)). |
 | `Backend/BotClient/` | The load-test bot client (`metaplay dev botclient`). |
 | `Backend/SharedCode.Tests/`, `Backend/Server.Tests/` | Unit tests ([`testing.md`](testing.md)). |
-| `WebClientBase/` | The game-independent part of the web client: the host builder, the client service base, the connection dialog, the startup splash and the base styles. |
+| `WebClientBase/` | The game-independent part of the web client: the host builder, the client service base, the dialog component, the connection dialog, the startup splash and the base styles. |
 | `WebClient/` | The game's Blazor WebAssembly app ([`web-client.md`](web-client.md)). |
 | `WebClient.Tests/` | The browser tests, and client tests that need no browser. |
 | `GameConfigSource/` | The game config's CSV sheets ([`README.md`](../GameConfigSource/README.md)). |
@@ -32,16 +32,17 @@ The SDK lives outside the game's code. `MetaplaySDKPath` in `Directory.Build.pro
 
 A game built from this project, including Metaplay's Blazor samples, keeps these files as they are:
 
-- **The web client's base:** `WebClientBase/`, `WebClient/WebClient.csproj`, `WebClient/Components/GamePageBase.cs`,
-  `WebClient/Properties/launchSettings.json`, and the empty `WebClient/wwwroot/metaplay-endpoints.json`.
-- **The test harness:** `run_e2e.py`, `tools/e2e-stack.slnx`, and in `WebClient.Tests/`: `ClientHealth.cs`,
-  `ClientUnderTest.cs`, `E2EStack.cs`, `Parallelism.cs`, `PlaywrightBrowserInstall.cs` and `playwright.runsettings`.
+- **The web client's base:** `WebClientBase/`, `WebClient/WebClient.csproj`, `WebClient/Properties/launchSettings.json`,
+  and the empty `WebClient/wwwroot/metaplay-endpoints.json`.
+- **The test harness:** `run_e2e.py`, `tools/e2e-stack.slnx`, and in `WebClient.Tests/`: `BrowserGpu.cs`,
+  `ClientHealth.cs`, `ClientUnderTest.cs`, `E2EStack.cs`, `GameServerProcess.cs`, `PageTestBase.cs`, `Parallelism.cs`,
+  `PlaywrightBrowserInstall.cs` and `playwright.runsettings`.
 - **The tools and the build:** `tools/SerializerGen/`, `SharedCode/SharedCode.Client.csproj`,
   `Backend/Server/Server.csproj`, `Backend/Server/ServerMain.cs`, `Directory.Build.props` and `global.json`.
 
 A game starts from these and adapts them: `e2e.toml`, `WebClient.Tests/GamePageTest.cs`,
 `WebClient.Tests/CloudHostingTests.cs`, `WebClient.Tests/ConnectionOverlayTests.cs`, `tools/GameConfigGen/`,
-`Backend/Server/Config/`, and the client's `Program.cs`, `Services/MetaplayClientService.cs`,
-`Integration/GameOfflineServer.cs`, `wwwroot/index.html` and `wwwroot/app.css`.
+`Backend/Server/Config/`, and the client's `Program.cs`, `Components/GamePageBase.cs`,
+`Services/MetaplayClientService.cs`, `Integration/GameOfflineServer.cs`, `wwwroot/index.html` and `wwwroot/app.css`.
 
 The rest is the example game, marked with `TODO: Example content, replace with your own.` comments.

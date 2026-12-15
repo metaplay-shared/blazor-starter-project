@@ -68,10 +68,11 @@ Options > Preview Features).
   name.
 - `WebClient/wwwroot/manifest.webmanifest`: `name` and `short_name`, which the browser shows when the game is
   installed as an app.
-- `WebClient/wwwroot/index.html`: `<title>`, shown while the client loads.
+- `WebClient/wwwroot/index.html`: `<title>`, shown while the client loads, and `apple-mobile-web-app-title`, the
+  name iOS gives the game on the home screen.
 
-**Set its look.** `ThemeColors` in `WebClient/Program.cs` sets the colors, and `WebClient/wwwroot/app.css` holds
-the game's styles, in plain CSS. [`docs/web-client.md`](docs/web-client.md#styles) says where the rest are.
+**Set its look.** `WebClient/wwwroot/app.css` holds the colors and the game's styles, in plain CSS.
+[`docs/web-client.md`](docs/web-client.md#styles) says where the rest are.
 
 ## Replace the example game
 
@@ -96,6 +97,7 @@ git grep -n "TODO: Example content"
   starter project.
 - [`docs/web-client.md`](docs/web-client.md): the web client in detail, including offline mode, rendering and
   connection handling.
+- [`docs/screen-layout.md`](docs/screen-layout.md): how to lay out a game screen.
 - [`docs/testing.md`](docs/testing.md): the test layers, the browser test harness, and how a browser test is written.
 - [`docs/publishing.md`](docs/publishing.md): the published client, deploying it to the cloud, opening it from another
   machine on the LAN, and installing it as an app.

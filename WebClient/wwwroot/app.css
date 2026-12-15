@@ -1,14 +1,26 @@
-/* Game-specific styles, in plain CSS, loaded after WebClientBase's app-base.css (see index.html).
-   The base palette (navy + command-blue) is set in Program.cs via ThemeColors, which App.razor renders as CSS
-   variables (--bg-primary, --text-secondary, --accent-blue, ...); use them rather than colour values. The display
-   font, the element reset and the motion toolkit (.font-display, .animate-*, .btn-glossy) live in app-base.css. Add
-   your game's styles here. */
+/* Game-specific styles, in plain CSS, loaded after WebClientBase's app-base.css (see index.html). The display font,
+   the element reset and the motion toolkit (.font-display, .animate-*, .btn-glossy) live in app-base.css. Add your
+   game's styles here. */
 
 /* ---------------------------------------------------------------------------
-   Design tokens
-   These are NEW variables (not overrides), so defining them here is safe even though App.razor injects
-   the theme :root block after this stylesheet. The gold is the hero accent — reserved for the primary
-   call-to-action button.
+   The theme: the colours app-base.css and WebClientBase's components read, here a navy base with a command-blue
+   accent. Use these variables rather than colour values. index.html's theme-color and manifest.webmanifest repeat
+   --bg-primary.
+   --------------------------------------------------------------------------- */
+:root {
+    --bg-primary: #02060a;
+    --bg-secondary: #070d15;
+    --bg-card: #0c141f;
+    --bg-hover: #16202e;
+    --border-color: rgba(255, 255, 255, 0.08);
+    --text-primary: #f4f4f5;
+    --text-secondary: #a1a1aa;
+    --text-muted: #71717a;
+    --accent-blue: #1f7fff;
+}
+
+/* ---------------------------------------------------------------------------
+   Design tokens. The gold is the hero accent, reserved for the primary call-to-action button.
    --------------------------------------------------------------------------- */
 :root {
     --accent-gold:       #f5c542;
@@ -41,31 +53,21 @@
     }
 }
 
-/* Rapid clicking must not select the surrounding text. Real controls stay selectable. */
-body {
-    -webkit-user-select: none;
-    user-select: none;
-}
-
-button,
-input,
-textarea,
-select {
-    -webkit-user-select: auto;
-    user-select: auto;
-}
-
-/* The sample uses a stage and a reserved side panel. Their sizes do not depend on
-   the score or the number of items currently available. */
+/* The sample uses a stage and a reserved side panel, side by side, or stacked on a window narrower than 40rem.
+   Their sizes do not depend on the score or the number of items currently available. */
 .game-home {
+    --home-pad: clamp(1.5rem, 3vw, 3rem);
+    --home-pad-top: clamp(4rem, 6vw, 5.5rem);
     display: grid;
-    grid-template-columns: minmax(16rem, 1fr) clamp(19rem, 26vw, 25rem);
+    grid-template-columns: minmax(14rem, 1fr) clamp(16rem, 26vw, 25rem);
     gap: clamp(1.25rem, 3vw, 3rem);
     width: 100%;
     height: 100%;
-    min-height: 0;
-    padding: clamp(1.5rem, 3vw, 3rem);
-    padding-top: clamp(4rem, 6vw, 5.5rem);
+    padding:
+        calc(var(--home-pad-top) + env(safe-area-inset-top))
+        calc(var(--home-pad) + env(safe-area-inset-right))
+        calc(var(--home-pad) + env(safe-area-inset-bottom))
+        calc(var(--home-pad) + env(safe-area-inset-left));
 }
 
 .game-home__stage {
@@ -94,6 +96,27 @@ select {
     width: fit-content;
 }
 
+/* A narrow window held upright stacks the stage over the side panel, and the stage keeps most of the height. */
+@media (max-width: 40rem) and (orientation: portrait) {
+    .game-home {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 3fr) minmax(0, 2fr);
+        --home-pad-top: var(--home-pad);
+    }
+}
+
+/* A window lower than 30rem, such as a phone held sideways, drops the logo and the tagline to fit the play area. */
+@media (max-height: 30rem) {
+    .game-home {
+        --home-pad-top: var(--home-pad);
+    }
+
+    .game-home__logo,
+    .game-home__brand p {
+        display: none;
+    }
+}
+
 /* TODO: Example content, replace with your own.
    The play-area and shop rules below style the auto-clicker example. The .game-home grid, the stage and
    the brand rules above are the starter project's furniture. */
@@ -101,7 +124,7 @@ select {
     display: flex;
     flex-direction: column;
     align-items: center;
-    /* safe: when the window is too short, overflow goes downward into the scrollable area. */
+    /* safe: when the window is too short, what does not fit is cut off at the bottom rather than at the top. */
     justify-content: safe center;
     gap: clamp(1.5rem, 4vh, 3rem);
     min-height: 0;
@@ -113,6 +136,16 @@ select {
     align-items: center;
     min-height: 8rem;
     justify-content: center;
+}
+
+@media (max-height: 30rem) {
+    .game-home__play {
+        gap: 1rem;
+    }
+
+    .game-home__score {
+        min-height: 0;
+    }
 }
 
 .game-home__label {
@@ -169,13 +202,12 @@ select {
     font-variant-numeric: tabular-nums;
 }
 
+/* The one area of the screen that scrolls. */
 .game-home__shop-list {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    min-height: 0;
     overflow-y: auto;
-    overscroll-behavior: contain;
     padding: 1rem 0.25rem 0.25rem;
 }
 
