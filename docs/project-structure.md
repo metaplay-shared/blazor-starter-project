@@ -6,8 +6,7 @@ The projects of the starter project, and which of its files a game built from it
 
 | Path | What it is |
 |---|---|
-| `SharedCode/` | Game logic that both the client and the server run (namespace `Game.Logic`). `SharedCode/SharedCode.Client.csproj` compiles it for the web client against `Metaplay.Client`. |
-| `Backend/SharedCode/` | Compiles the same `SharedCode/` sources for the server against `Metaplay.Cloud`. |
+| `SharedCode/` | Game logic that both the client and the server run (namespace `Game.Logic`). Its `SharedCode.csproj` builds it against `Metaplay.Core`: `net11.0` for the server and the bot client, `net10.0-browser` for the web client. |
 | `Backend/Server/` | The game server. Code only the server runs lives here (namespace `Game.Server.*`). Its runtime options are in `Config/` ([`README.md`](../Backend/Server/Config/README.md)). |
 | `Backend/BotClient/` | The load-test bot client (`metaplay dev botclient`). |
 | `Backend/SharedCode.Tests/`, `Backend/Server.Tests/` | Unit tests ([`testing.md`](testing.md)). |
@@ -16,17 +15,16 @@ The projects of the starter project, and which of its files a game built from it
 | `WebClient.Tests/` | The browser tests, and client tests that need no browser. |
 | `GameConfigSource/` | The game config's CSV sheets ([`README.md`](../GameConfigSource/README.md)). |
 | `tools/GameConfigGen/`, `tools/GameConfigGen.Tests/` | The game config build, and its tests. |
-| `tools/SerializerGen/` | Generates the serializer the web client loads. The `WebClient` build runs it. |
 | `run_e2e.py`, `e2e.toml`, `tools/e2e-stack.slnx` | The browser test harness ([`testing.md`](testing.md#the-e2e-harness)). |
 | `Game.slnx`, `Game.slnLaunch`, `.run/` | The solution, and the run configurations for Visual Studio and Rider. |
 | `docs/design/` | The game's design documentation. |
 
-`SharedCode/` is compiled twice because the client and server SDKs each carry their own copy of the SDK's core types,
-so the base types the game's models derive from are a different .NET type on each side. A file added to `SharedCode/`
-is in both builds, and neither build may reference anything the other cannot see.
+`SharedCode/` builds against `Metaplay.Core`, the part of the SDK that the server and the client share, so it cannot use
+the server's or the client's own SDK APIs.
 
-The SDK lives outside the game's code. `MetaplaySDKPath` in `Directory.Build.props`, `sdkRootDir` and `$schema` in
-`metaplay-project.yaml`, and the `Metaplay` folder of `Game.slnx` say where it is, and they must agree.
+The SDK lives outside the game's code, as NuGet packages at the `MetaplaySDKVersion` of `Directory.Build.props`, which
+`sdkVersion` in `metaplay-project.yaml` repeats, or as the SDK's sources. For the sources, `MetaplaySDKPath` in `Directory.Build.props`, `sdkRootDir` and `$schema` in
+`metaplay-project.yaml`, and the `Metaplay` folder of `Game.slnx` say where they are, and they must agree.
 
 ## Files a game shares
 
@@ -37,8 +35,8 @@ A game built from this project, including Metaplay's Blazor samples, keeps these
 - **The test harness:** `run_e2e.py`, `tools/e2e-stack.slnx`, and in `WebClient.Tests/`: `BrowserGpu.cs`,
   `ClientHealth.cs`, `ClientUnderTest.cs`, `E2EStack.cs`, `GameServerProcess.cs`, `PageTestBase.cs`, `Parallelism.cs`,
   `PlaywrightBrowserInstall.cs` and `playwright.runsettings`.
-- **The tools and the build:** `tools/SerializerGen/`, `SharedCode/SharedCode.Client.csproj`,
-  `Backend/Server/Server.csproj`, `Backend/Server/ServerMain.cs`, `Directory.Build.props` and `global.json`.
+- **The build:** `SharedCode/SharedCode.csproj`, `Backend/Server/Server.csproj`, `Backend/Server/ServerMain.cs`,
+  `Directory.Build.props`, `Directory.Build.targets` and `global.json`.
 
 A game starts from these and adapts them: `e2e.toml`, `WebClient.Tests/GamePageTest.cs`,
 `WebClient.Tests/CloudHostingTests.cs`, `WebClient.Tests/ConnectionOverlayTests.cs`, `tools/GameConfigGen/`,

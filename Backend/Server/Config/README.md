@@ -6,6 +6,8 @@ This directory contains the runtime options files for running your game server l
 
 For more information on configuring your game server using the runtime options, take a look at [Working with Runtime Options](https://docs.metaplay.io/game-server-programming/how-to-guides/working-with-runtime-options.html).
 
+Note runtime options configure how the server operates. For game-logic configuration, such as rewards, prices and balancing values, use game configs instead. See [Working with Game Configs](https://docs.metaplay.io/feature-cookbooks/game-configs/working-with-game-configs.html).
+
 ## Default Options Files
 
 The following runtime options files are generated for new projects by default:

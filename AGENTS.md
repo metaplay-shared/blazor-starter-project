@@ -21,22 +21,29 @@ files as they are: `WebClientBase/`, the browser test harness and its base class
 Shared game logic lives in `SharedCode/` (namespace `Game.Logic`) and runs deterministically on both
 client and server. `SharedCode/` holds only code that both sides run; code only the server runs lives in
 `Backend/Server/` (namespace `Game.Server.*`), even when that makes it testable only from `Backend/Server.Tests/`.
-Shared code is compiled once for each side, because the client and server SDKs each carry their
-own copy of the SDK's core types: `SharedCode/SharedCode.Client.csproj` builds it for the web client
-and `Backend/SharedCode/SharedCode.csproj` for the server. Designer-tunable values live in
-`GameConfigSource/` as CSV sheets, one per game config entry.
+`SharedCode/SharedCode.csproj` builds it for both sides, against `Metaplay.Core`: `net11.0` for the
+server and `net10.0-browser` for the web client. Designer-tunable values live in `GameConfigSource/` as CSV
+sheets, one per game config entry.
 
 Commands below run from the project root, the directory holding `metaplay-project.yaml`.
 
-The Metaplay SDK lives outside the game's code; do not modify it. Three files say where it is, and they must
-agree: `MetaplaySDKPath` in `Directory.Build.props`, which the projects resolve the SDK through;
-`sdkRootDir` and `$schema` in `metaplay-project.yaml`, read by the `metaplay` CLI and the server image build;
-and the `Metaplay` folder of `Game.slnx`. To move the SDK or use another copy, change all three.
+The Metaplay SDK lives outside the game's code; do not modify it. The projects build on it in one of two forms,
+never with project references into the SDK:
+
+- **NuGet packages**, such as `<PackageReference Include="Metaplay.Client" Version="$(MetaplaySDKVersion)" />`.
+  `MetaplaySDKVersion` in `Directory.Build.props` is the packages' version, for all of them. `sdkVersion` in
+  `metaplay-project.yaml` must be the same: the `metaplay` CLI and the server image build take the SDK's other
+  files from its release. A fourth version part, such as `40.0.0.1`, marks a later publish of the release `40.0.0`.
+- **The SDK's sources**, with `MetaplaySdkReference` items, such as
+  `<MetaplaySdkReference Include="Metaplay.Client" />`. Three files say where the sources are, and they must
+  agree: `MetaplaySDKPath` in `Directory.Build.props`, which the projects resolve the SDK through; `sdkRootDir`
+  and `$schema` in `metaplay-project.yaml`, read by the `metaplay` CLI and the server image build; and the
+  `Metaplay` folder of `Game.slnx`. To move the SDK or use another copy, change all three.
 
 ## Build & run
 
 ```bash
-dotnet build Game.slnx              # build everything: server, web client, tools, tests and the SDK projects
+dotnet build Game.slnx              # build everything: server, web client, tools and tests
 
 metaplay dev server                 # run the server (add --watch to auto-restart on changes)
 metaplay dev botclient              # run the load-testing bot client
@@ -142,7 +149,7 @@ such as a server wait it has to sit through. Before adding or changing a browser
   the right transport and compiles out runtime codegen; publish output lands under
   `bin/<config>/net10.0-browser/`. See [`docs/web-client.md`](docs/web-client.md).
 - **The WebClient build generates the pre-built WASM serializer** (mono-wasm cannot generate one at
-  runtime): it runs `tools/SerializerGen` into `WebClient/obj/`, so a change to `[MetaSerializable]` types
+  runtime): it runs the SDK's serializer generator into `WebClient/obj/`, so a change to `[MetaSerializable]` types
   needs only a WebClient rebuild. Nothing is committed.
 - **Add an EF Core migration when the database model changes** — on an SDK upgrade, or when adding or
   changing a persisted entity of the game's own — or the server refuses to start:

@@ -6,12 +6,13 @@ from another machine or install it as an app. The steps of a first deployment ar
 
 ## The published client
 
-`dotnet publish WebClient -c Release` produces the client that players get. It differs from `dotnet build` and the
-dev server in one way, set in `WebClient/WebClient.csproj`: the publish is IL-trimmed in full mode. The assemblies
-whose members are reached only through reflection are kept whole as `<TrimmerRootAssembly>` entries: the pre-built
-serializer, `Metaplay.Client`, `SharedCode.Client`, `WebClientBase` and `WebClient`. Add an entry for a new assembly
-the client reaches by reflection. The dev server runs an untrimmed build, so `python3 run_e2e.py --trimmed` is what
-tests the trimmed client ([`testing.md`](testing.md#the-e2e-harness)).
+`dotnet publish WebClient -c Release` produces the client that players get. It differs from `dotnet build` and the dev
+server in one way, set in `WebClient/WebClient.csproj`: the publish is IL-trimmed in full mode. The assemblies whose
+members are reached only through reflection are kept whole as `<TrimmerRootAssembly>` entries: `SharedCode`,
+`WebClientBase` and `WebClient` in that file, and the pre-built serializer, `Metaplay.Core` and `Metaplay.Client` in the
+SDK's `Metaplay.Client.PrebuiltSerializer.targets`. Add an entry for a new assembly the client reaches by reflection.
+The dev server runs an untrimmed build, so `python3 run_e2e.py --trimmed` is what tests the trimmed client
+([`testing.md`](testing.md#the-e2e-harness)).
 
 No build ships ICU data: `<InvariantGlobalization>` in the same file applies to all of them, so culture-sensitive
 formatting uses the invariant culture. A game that formats for the player's locale removes it.
@@ -38,8 +39,8 @@ metaplay deploy webclient <environment> --dry-run   # what would be uploaded, wi
 ```
 
 `metaplay deploy webclient` uploads the published client to the environment's CDN and prints the URL it is served
-at. The `webClients` entry in `metaplay-project.yaml` says what is uploaded, with the SDK's `blazor` preset,
-`MetaplaySDK/WebClientPresets/blazor.yaml`:
+at. The `webClients` entry in `metaplay-project.yaml` says what is uploaded, with the SDK's `blazor` preset
+(`WebClientPresets/blazor.yaml` in the SDK):
 
 - **A clean publish directory.** A publish never deletes files, so a file removed from `wwwroot`, or one whose name
   changed with its content hash, would otherwise stay in the publish directory and be uploaded.

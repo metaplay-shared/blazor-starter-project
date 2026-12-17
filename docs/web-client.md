@@ -8,11 +8,10 @@ Blazor circuit. `WebClient/` is the game's app, and `WebClientBase/` the game-in
 ## The `net10.0-browser` target framework
 
 `WebClient` targets `net10.0-browser`, and that target framework selects the SDK's browser flavor across the whole
-`WebClient -> SharedCode.Client/WebClientBase -> Metaplay.Client` reference graph: the compiler defines `BROWSER`,
-which switches the SDK to the `ClientWebSocket` transport and the IndexedDB blob store, and compiles out the runtime
-serializer codegen (unsupported on mono-wasm). `Metaplay.Client` multi-targets `net10.0;net10.0-browser`;
-`SharedCode.Client` does too, so `tools/SerializerGen` can reference its plain-`net10.0` flavor. No extra
-command-line properties are needed.
+`WebClient -> SharedCode/WebClientBase -> Metaplay.Client -> Metaplay.Core` reference graph: the compiler defines
+`BROWSER`, which switches the SDK to the `ClientWebSocket` transport and the IndexedDB blob store, and compiles out the
+runtime serializer codegen (unsupported on mono-wasm). `SharedCode`, `Metaplay.Client` and `Metaplay.Core` each have a
+`net10.0-browser` build next to their plain .NET ones. No extra command-line properties are needed.
 
 The client projects target only the browser, so a plain .NET project cannot reference them. Tests of client logic
 compile the client's files in instead ([`testing.md`](testing.md#client-tests-without-a-browser)).
@@ -20,11 +19,13 @@ compile the client's files in instead ([`testing.md`](testing.md#client-tests-wi
 ## The pre-built serializer
 
 mono-wasm cannot generate the Metaplay serializer at runtime, so the client loads a pre-built
-`Metaplay.Generated.Browser.dll`, the name the browser build's engine integration reports as its generated-serializer
-assembly. The `WebClient` build generates it: the `GenerateBrowserSerializer` target in `WebClient.csproj` runs
-`tools/SerializerGen` into `obj/` whenever the generator's inputs (the game code, the SDK and the tool) are newer than
-the DLL. The generator skips the Roslyn compile when the generated source has not changed, so a build where no
+`Metaplay.Generated.WebClient.dll`, named after the app's assembly. The `WebClient` build generates it: the SDK
+imports its `Metaplay.Client.PrebuiltSerializer.targets` into a Blazor WebAssembly app, which runs the SDK's serializer
+generator into `obj/` after `WebClient` compiles, whenever the client's assemblies or the SDK are newer than the DLL.
+The generator skips the Roslyn compile when the generated source has not changed, so a build where no
 `[MetaSerializable]` type changed stays cheap. Nothing is committed.
+
+The serializer covers the `[MetaSerializable]` types of `WebClient` and of the projects it references.
 
 ## The built-in game config archive
 

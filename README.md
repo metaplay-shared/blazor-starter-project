@@ -3,10 +3,6 @@
 This is the [Metaplay](https://metaplay.io) starter project for games with a Blazor WebAssembly web client. It
 contains a small example game that you replace with your own, and it is built to be developed with an AI coding agent.
 
-It is also the base of Metaplay's Blazor samples, Sticky Paws, Table Stakes and Ninja Time Trial, in
-[metaplay-shared/samples](https://github.com/metaplay-shared/samples). Their project structure, shared code, tools and
-test harness are this project's, and their documentation refers here for them.
-
 The web client is a regular web app built with C#. A coding agent can build it, run it, and test and inspect it in a
 browser, without a game engine editor.
 

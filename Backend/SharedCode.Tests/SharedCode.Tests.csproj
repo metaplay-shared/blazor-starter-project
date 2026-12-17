@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <LangVersion>Latest</LangVersion>
   </PropertyGroup>
 
@@ -19,7 +19,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\SharedCode\SharedCode.csproj" />
+    <ProjectReference Include="..\..\SharedCode\SharedCode.csproj" />
+    <PackageReference Include="Metaplay.Cloud" Version="$(MetaplaySDKVersion)" />
   </ItemGroup>
 
 </Project>

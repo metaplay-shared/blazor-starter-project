@@ -6,15 +6,15 @@
     WebClient/wwwroot/Assets/SharedGameConfig.mpa (the client's built-in copy). It does not publish them to a
     server: that is done from the LiveOps Dashboard. See Program.cs for the commands.
 
-    References Backend/SharedCode rather than the client build in SharedCode/ because the config builder lives
-    in Metaplay.Cloud, the server-side SDK assembly. A game whose config validation reaches into server-only
-    integrations - a name vocabulary checked against the server's PlayerRequirementsValidator, say - has to
-    reference Backend/Server instead, or the build judges content by rules the server does not enforce.
+    References Metaplay.Cloud, the server-side SDK assembly, for the config builder. A game whose config validation
+    reaches into server-only integrations - a name vocabulary checked against the server's
+    PlayerRequirementsValidator, say - has to reference Backend/Server instead, or the build judges content by rules
+    the server does not enforce.
 
     Usage: run this project from the repo root. See README.
   -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <OutputType>Exe</OutputType>
     <LangVersion>Latest</LangVersion>
     <Nullable>disable</Nullable>
@@ -25,7 +25,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Backend\SharedCode\SharedCode.csproj" />
+    <ProjectReference Include="..\..\SharedCode\SharedCode.csproj" />
+    <PackageReference Include="Metaplay.Cloud" Version="$(MetaplaySDKVersion)" />
   </ItemGroup>
 
 </Project>

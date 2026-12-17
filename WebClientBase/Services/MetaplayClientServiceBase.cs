@@ -161,10 +161,6 @@ public abstract class MetaplayClientServiceBase<TPlayerModel> : IMetaplayClientS
         {
             if (!_coreInitialized)
             {
-                // Set the integration roots before init. The platform-specific behavior (loading the pre-built
-                // serializer assembly by name rather than generating one, and the WebSocket transport) follows
-                // from the browser build of the SDK.
-                MetaplayCore.ClientIntegrationAssemblies = IntegrationAssembly.FindRoots().ToList();
                 MetaplayCore.InitializeForClient();
                 _coreInitialized = true;
             }

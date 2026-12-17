@@ -10,9 +10,16 @@ what to do, and wait. Follow [`AGENTS.md`](AGENTS.md) throughout.
 ## 1. Check the prerequisites
 
 - **Docker** must be installed and running. Ask the user before installing it.
-- **The Metaplay CLI** must be signed in to the user's account: `metaplay auth whoami` shows it. If it does
-  not, sign in as in step 3 of `AGENTS_GETTING_STARTED.md`. It must also be recent
-  enough to deploy web clients: if `metaplay deploy webclient --help` fails, run `metaplay update cli`.
+- **The Metaplay CLI** must be recent enough to deploy web clients: if `metaplay deploy webclient --help`
+  fails, run `metaplay update cli`.
+- **A Metaplay account**, which the CLI must be signed in to: `metaplay auth whoami` shows it. If it does
+  not:
+  1. Ask the user to create an account at https://portal.metaplay.dev if they do not have one, and to
+     accept the privacy policy and terms and conditions there.
+  2. Run `metaplay auth login --no-browser`, open the URL it prints or give it to the user, and tell them
+     to sign in there and send you the code it shows. IMPORTANT: Then end your turn, and do not go on
+     with the deployment while the sign-in is pending.
+  3. Run `metaplay auth login --code <code>` with the code they sent.
 
 **Check:** `docker version` shows both a client and a server, `metaplay auth whoami` shows the user's
 account, and `metaplay deploy webclient --help` works.

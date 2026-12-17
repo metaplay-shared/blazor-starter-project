@@ -31,7 +31,7 @@
 
   <ItemGroup>
     <!-- WebClientBase targets the browser only, so the unit tests compile in the files they test. -->
-    <ProjectReference Include="$(MetaplaySDKPath)\Dotnet\Client\Metaplay.Client.csproj" />
+    <PackageReference Include="Metaplay.Client" Version="$(MetaplaySDKVersion)" />
     <Compile Include="..\WebClientBase\Services\ReconnectRules.cs" Link="Shared\ReconnectRules.cs" />
     <Compile Include="..\WebClientBase\Services\QueryParameters.cs" Link="Shared\QueryParameters.cs" />
   </ItemGroup>
