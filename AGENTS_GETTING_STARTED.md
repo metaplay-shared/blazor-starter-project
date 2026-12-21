@@ -62,23 +62,14 @@ in any case, once the example game has been replaced. Do not push anywhere unles
 The Metaplay skills teach a coding agent how to work with the Metaplay SDK. Load them now, before any other
 work on the project, and follow them from here on.
 
-Install them into the project, so that agents working on it later load them too:
-
-```bash
-metaplay skills install --scope project --target standard --target claude
-```
-
-This adds the skills under `.agents/skills/` and `.claude/skills/`. Commit them with the project.
-
-Your harness does not reliably load instructions and skills that appear during the session, so load them
-yourself:
+The starter project includes them under `.agents/skills/` and `.claude/skills/`, where agents that are started in
+the project find them. Your harness does not reliably load instructions and skills that appear during the
+session, so load them yourself:
 
 - Read [`AGENTS.md`](AGENTS.md) in full.
 - Run `metaplay skills try`. It lists the Metaplay skills and how to load each one.
 
-**Check:** `.agents/skills/` and `.claude/skills/` hold the Metaplay skills, and you have read `AGENTS.md`.
-
-**Check:** you have run `metaplay skills try`.
+**Check:** you have read `AGENTS.md` and run `metaplay skills try`.
 
 ## 4. Build the game
 
