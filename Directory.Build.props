@@ -2,6 +2,6 @@
  <!-- The MSBuild configuration of all of this sample's projects: the backend, the web client, the shared game code and
       the tools. The server image build copies this file along with Backend/. -->
  <PropertyGroup>
-   <MetaplaySDKVersion>40.0.0-pre1</MetaplaySDKVersion>
+   <MetaplaySDKVersion>40.0.0-pre2</MetaplaySDKVersion>
  </PropertyGroup>
 </Project>

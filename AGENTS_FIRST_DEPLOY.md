@@ -77,7 +77,7 @@ The `metaplay-devops` skill covers deployments and what to do when one fails.
 Publish the web client from a clean directory, and upload it to the environment's CDN:
 
 ```bash
-rm -rf WebClient/bin/Release/net10.0-browser/publish
+rm -rf WebClient/bin/Release/net11.0-browser/publish
 dotnet publish WebClient -c Release
 metaplay deploy webclient <environment>
 ```

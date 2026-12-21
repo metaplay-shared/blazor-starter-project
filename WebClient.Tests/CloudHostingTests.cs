@@ -27,7 +27,14 @@ public class CloudHostingTests : GamePageTest
     public async Task LaunchBrowserResolvingTheEnvironmentLocally()
     {
         BrowserTypeLaunchOptions options = new BrowserTypeLaunchOptions((await LaunchOptionsAsync())!);
-        options.Args = [.. options.Args ?? [], $"--host-resolver-rules=MAP *.{Domain} 127.0.0.1"];
+        // The .NET WebAssembly runtime needs crypto.subtle, which browsers offer only on a secure origin. A CDN serves
+        // the client over HTTPS, and this test serves it over HTTP, so the browser treats the client's origin as secure.
+        string origin = new UriBuilder(ClientOrigin) { Host = $"{Environment}-assets.{Domain}" }
+            .Uri.GetLeftPart(UriPartial.Authority);
+        options.Args = [.. options.Args ?? [], $"--host-resolver-rules=MAP *.{Domain} 127.0.0.1",
+                        $"--unsafely-treat-insecure-origin-as-secure={origin}"];
+        // The full Chromium, because the headless shell ignores --unsafely-treat-insecure-origin-as-secure.
+        options.Channel = "chromium";
         _browser = await BrowserType.LaunchAsync(options);
     }
 

@@ -5,8 +5,8 @@
      Nothing else belongs here. Adding a project makes every harness run build it; a project the stack does
      not need (a code generator, say) is built on its own when it is wanted. Conversely, a
      project the stack comes to need has to be listed, because the harness starts what this build produced.
-     The mixed target frameworks are deliberate and fine: WebClient is net10.0-browser, the server is net11.0
-     and the tests are net10.0, and a solution build asks each project for its own framework rather than negotiating one. -->
+     The mixed target frameworks are deliberate and fine. WebClient targets the browser and the other projects plain .NET,
+     and a solution build asks each project for its own framework rather than negotiating one. -->
 <Solution>
   <Project Path="../Backend/Server/Server.csproj" />
   <Project Path="../WebClient/WebClient.csproj" />

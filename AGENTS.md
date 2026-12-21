@@ -21,8 +21,8 @@ files as they are: `WebClientBase/`, the browser test harness and its base class
 Shared game logic lives in `SharedCode/` (namespace `Game.Logic`) and runs deterministically on both
 client and server. `SharedCode/` holds only code that both sides run; code only the server runs lives in
 `Backend/Server/` (namespace `Game.Server.*`), even when that makes it testable only from `Backend/Server.Tests/`.
-`SharedCode/SharedCode.csproj` builds it for both sides, against `Metaplay.Core`: `net11.0` for the
-server and `net10.0-browser` for the web client. Designer-tunable values live in `GameConfigSource/` as CSV
+`SharedCode/SharedCode.csproj` builds it for both sides, against `Metaplay.Core`: plain .NET for the
+server and the browser for the web client. Designer-tunable values live in `GameConfigSource/` as CSV
 sheets, one per game config entry.
 
 Commands below run from the project root, the directory holding `metaplay-project.yaml`.
@@ -33,7 +33,7 @@ never with project references into the SDK:
 - **NuGet packages**, such as `<PackageReference Include="Metaplay.Client" Version="$(MetaplaySDKVersion)" />`.
   `MetaplaySDKVersion` in `Directory.Build.props` is the packages' version, for all of them. `sdkVersion` in
   `metaplay-project.yaml` must be the same: the `metaplay` CLI and the server image build take the SDK's other
-  files from its release. A fourth version part, such as `40.0.0.1`, marks a later publish of the release `40.0.0`.
+  files from its release.
 - **The SDK's sources**, with `MetaplaySdkReference` items, such as
   `<MetaplaySdkReference Include="Metaplay.Client" />`. Three files say where the sources are, and they must
   agree: `MetaplaySDKPath` in `Directory.Build.props`, which the projects resolve the SDK through; `sdkRootDir`
@@ -48,7 +48,7 @@ dotnet build Game.slnx              # build everything: server, web client, tool
 metaplay dev server                 # run the server (add --watch to auto-restart on changes)
 metaplay dev botclient              # run the load-testing bot client
 
-# Web client — targets net10.0-browser, which selects the SDK's browser flavor across the graph
+# Web client — its browser target framework selects the SDK's browser flavor across the graph
 dotnet run   --project WebClient/WebClient.csproj
 dotnet watch --project WebClient/WebClient.csproj   # the same, rebuilding and reloading on changes
 dotnet build WebClient/WebClient.csproj
@@ -67,9 +67,8 @@ dotnet run --project tools/GameConfigGen -- --print Backend/Server/GameConfig/St
 # Cloud: the server image, and the WebClient to the environment's CDN. The webClients entry in
 # metaplay-project.yaml says what is uploaded. The publish directory is cleared first: a publish never
 # deletes files, so a removed one would otherwise be uploaded again.
-metaplay build image
-metaplay deploy server <environment> <image>
-rm -rf WebClient/bin/Release/net10.0-browser/publish
+metaplay deploy server <environment> --build
+rm -rf WebClient/bin/Release/net11.0-browser/publish
 dotnet publish WebClient -c Release
 metaplay deploy webclient <environment>
 metaplay deploy webclient <environment> --dry-run   # what would be uploaded, with which headers
@@ -145,9 +144,9 @@ such as a server wait it has to sit through. Before adding or changing a browser
 
 ## Gotchas
 
-- **Build the WebClient after changing it.** Its `net10.0-browser` target framework is what gives the SDK
+- **Build the WebClient after changing it.** Its browser target framework is what gives the SDK
   the right transport and compiles out runtime codegen; publish output lands under
-  `bin/<config>/net10.0-browser/`. See [`docs/web-client.md`](docs/web-client.md).
+  `bin/<config>/net11.0-browser/`. See [`docs/web-client.md`](docs/web-client.md).
 - **The WebClient build generates the pre-built WASM serializer** (mono-wasm cannot generate one at
   runtime): it runs the SDK's serializer generator into `WebClient/obj/`, so a change to `[MetaSerializable]` types
   needs only a WebClient rebuild. Nothing is committed.

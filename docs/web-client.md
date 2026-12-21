@@ -5,13 +5,13 @@ The web client runs **entirely in the browser** as a Blazor WebAssembly app. The
 Blazor circuit. `WebClient/` is the game's app, and `WebClientBase/` the game-independent part it builds on
 ([`project-structure.md`](project-structure.md)).
 
-## The `net10.0-browser` target framework
+## The browser target framework
 
-`WebClient` targets `net10.0-browser`, and that target framework selects the SDK's browser flavor across the whole
+`WebClient` targets `net11.0-browser`, and that target framework selects the SDK's browser flavor across the whole
 `WebClient -> SharedCode/WebClientBase -> Metaplay.Client -> Metaplay.Core` reference graph: the compiler defines
 `BROWSER`, which switches the SDK to the `ClientWebSocket` transport and the IndexedDB blob store, and compiles out the
 runtime serializer codegen (unsupported on mono-wasm). `SharedCode`, `Metaplay.Client` and `Metaplay.Core` each have a
-`net10.0-browser` build next to their plain .NET ones. No extra command-line properties are needed.
+browser build next to their plain .NET ones. No extra command-line properties are needed.
 
 The client projects target only the browser, so a plain .NET project cannot reference them. Tests of client logic
 compile the client's files in instead ([`testing.md`](testing.md#client-tests-without-a-browser)).

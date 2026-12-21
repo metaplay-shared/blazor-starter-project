@@ -4,11 +4,14 @@
     <!-- The browser platform TFM is what selects the SDK's browser flavor across the whole reference graph:
          the compiler defines BROWSER, which switches Metaplay.Client to the WebSocket transport and the
          browser blob store, and compiles out the runtime codegen mono-wasm cannot run. -->
-    <TargetFramework>net10.0-browser</TargetFramework>
+    <TargetFramework>net11.0-browser</TargetFramework>
     <Nullable>disable</Nullable>
     <!-- CS8632: Nullable annotation used outside #nullable context -->
     <!-- CS8669: Nullable annotation in auto-generated code requires explicit #nullable directive -->
     <NoWarn>$(NoWarn);CS8632;CS8669</NoWarn>
+    <!-- BL0016 asks for a try/catch around every JS interop call, which can fail during prerendering,
+         on Blazor Server and in a WebView. This client runs only in WebAssembly. -->
+    <NoWarn>$(NoWarn);BL0016</NoWarn>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>Latest</LangVersion>
     <!-- Single-threaded browser runtime. -->
@@ -45,8 +48,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.*" />
-    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.*" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="11.0.*" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="11.0.*" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>

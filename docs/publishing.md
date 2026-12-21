@@ -29,10 +29,9 @@ The client needs Chromium 114, Safari 17 or Firefox 125 or later. If you wrap it
 The game server and the web client deploy separately: the server image does not contain the client.
 
 ```bash
-metaplay build image
-metaplay deploy server <environment> <image>
+metaplay deploy server <environment> --build
 
-rm -rf WebClient/bin/Release/net10.0-browser/publish
+rm -rf WebClient/bin/Release/net11.0-browser/publish
 dotnet publish WebClient -c Release
 metaplay deploy webclient <environment>
 metaplay deploy webclient <environment> --dry-run   # what would be uploaded, with which headers

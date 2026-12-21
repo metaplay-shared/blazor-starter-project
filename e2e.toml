@@ -9,10 +9,10 @@ project = "Backend/Server"
 
 [client]
 project = "WebClient/WebClient.csproj"
-framework = "net10.0-browser"
+framework = "net11.0-browser"
 
 [[phases]]
 name = "WebClient.Tests"
 command = ["dotnet", "test", "WebClient.Tests/WebClient.Tests.csproj", "--no-build"]
 nunitWorkers = true
-playwright = "WebClient.Tests/bin/Debug/net10.0"
+playwright = "WebClient.Tests/bin/Debug/net11.0"

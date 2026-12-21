@@ -57,19 +57,14 @@ in any case, once the example game has been replaced. Do not push anywhere unles
 
 **Check:** the working directory holds the starter project, with `metaplay-project.yaml` at its root.
 
-## 3. Load the Metaplay skills
+## 3. Load the project's instructions and skills
 
-The Metaplay skills teach a coding agent how to work with the Metaplay SDK. Load them now, before any other
-work on the project, and follow them from here on.
+Do this before any other work on the project, and follow what you load from here on:
 
-The starter project includes them under `.agents/skills/` and `.claude/skills/`, where agents that are started in
-the project find them. Your harness does not reliably load instructions and skills that appear during the
-session, so load them yourself:
-
-- Read [`AGENTS.md`](AGENTS.md) in full.
+- Read the project's `AGENTS.md` in full.
 - Run `metaplay skills try`. It lists the Metaplay skills and how to load each one.
 
-**Check:** you have read `AGENTS.md` and run `metaplay skills try`.
+**Check:** you have read `AGENTS.md` and the output of `metaplay skills try`.
 
 ## 4. Build the game
 

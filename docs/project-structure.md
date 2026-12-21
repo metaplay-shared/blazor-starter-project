@@ -6,7 +6,7 @@ The projects of the starter project, and which of its files a game built from it
 
 | Path | What it is |
 |---|---|
-| `SharedCode/` | Game logic that both the client and the server run (namespace `Game.Logic`). Its `SharedCode.csproj` builds it against `Metaplay.Core`: `net11.0` for the server and the bot client, `net10.0-browser` for the web client. |
+| `SharedCode/` | Game logic that both the client and the server run (namespace `Game.Logic`). Its `SharedCode.csproj` builds it against `Metaplay.Core`: plain .NET for the server and the bot client, the browser for the web client. |
 | `Backend/Server/` | The game server. Code only the server runs lives here (namespace `Game.Server.*`). Its runtime options are in `Config/` ([`README.md`](../Backend/Server/Config/README.md)). |
 | `Backend/BotClient/` | The load-test bot client (`metaplay dev botclient`). |
 | `Backend/SharedCode.Tests/`, `Backend/Server.Tests/` | Unit tests ([`testing.md`](testing.md)). |

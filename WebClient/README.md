@@ -1,6 +1,6 @@
 # WebClient
 
-The game's Blazor WebAssembly app (`net10.0-browser`). It runs the Metaplay client in the browser, and builds on
+The game's Blazor WebAssembly app (`net11.0-browser`). It runs the Metaplay client in the browser, and builds on
 `WebClientBase` and the game logic in `../SharedCode/`.
 
 Run these from the project root:

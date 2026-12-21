@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using System.Xml.Linq;
 
 namespace WebClient.Tests;
 
@@ -82,8 +83,10 @@ internal static class ClientUnderTest
         if (projectRoot == null)
             return null;
 
+        string targetFramework = XDocument.Load(Path.Combine(projectRoot.FullName, "WebClient", "WebClient.csproj"))
+            .Descendants("TargetFramework").First().Value;
         return NewestAppAssemblyIn(
-            Path.Combine(projectRoot.FullName, "WebClient", "bin", Configuration(), "net10.0-browser", "wwwroot", "_framework"));
+            Path.Combine(projectRoot.FullName, "WebClient", "bin", Configuration(), targetFramework, "wwwroot", "_framework"));
     }
 
     // Builds leave the fingerprinted names of earlier builds behind, so the newest is the current one.

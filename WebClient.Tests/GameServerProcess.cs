@@ -165,7 +165,7 @@ public sealed class GameServerProcess : IAsyncDisposable
 
         // --no-build, because the harness or the developer built the server. --no-launch-profile, so that a profile in
         // launchSettings.json cannot override the ports. The working directory is the test assembly's output
-        // directory, WebClient.Tests/bin/Debug/net10.0, four levels below the sample's root.
+        // directory, WebClient.Tests/bin/<configuration>/<framework>, four levels below the sample's root.
         ProcessStartInfo info = new ProcessStartInfo("dotnet")
         {
             UseShellExecute        = false,

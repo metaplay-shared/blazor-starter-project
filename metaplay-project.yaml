@@ -1,7 +1,7 @@
 # Configure project.
 projectID: game-starter
 buildRootDir: .
-sdkVersion: "40.0.0-pre1"
+sdkVersion: "40.0.0-pre2"
 backendDir: Backend
 sharedCodeDir: SharedCode
 
@@ -24,7 +24,7 @@ features:
 # address, as far as the environment reports it; the client reads it at startup.
 webClients:
   - name: webclient
-    sourceDir: WebClient/bin/Release/net10.0-browser/publish/wwwroot
+    sourceDir: WebClient/bin/Release/net11.0-browser/publish/wwwroot
     preset: blazor
 
 # Project environments.

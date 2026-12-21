@@ -50,13 +50,13 @@ e2e.toml, at the sample root:
 
   [client]
   project = "WebClient/WebClient.csproj"
-  framework = "net10.0-browser"
+  framework = "net11.0-browser"
 
   [[phases]]                                    # run in order
   name = "browser tests"
   command = ["dotnet", "test", "WebClient.Tests/WebClient.Tests.csproj", "--no-build"]
   nunitWorkers = true                           # append an NUnit worker count sized to the host
-  playwright = "WebClient.Tests/bin/Debug/net10.0"   # optional: install the Chromium this build of Playwright needs
+  playwright = "WebClient.Tests/bin/Debug/net11.0"   # optional: install the Chromium this build of Playwright needs
 
 The game server always gets its listen ports, --Environment:EnableSystemHttpServer=true (for the /isReady probe) and a
 fresh --Database:SqliteDirectory. The server and the web client are up for every phase. A test that starts a game
@@ -574,7 +574,10 @@ def build_stack(sample_dir, config):
             fail("prebuild command failed: %s" % " ".join(argv), exit_code)
 
     log("building %s" % config.build)
-    exit_code = subprocess.call(["dotnet", "build", config.build], cwd=sample_dir)
+    # Leaves out the SDK's hot reload browser tools. Only 'dotnet watch' serves them, so a client built with them asks
+    # for their settings and logs a 404.
+    exit_code = subprocess.call(["dotnet", "build", config.build, "-p:EnableHotReloadInRuntimeConfigDevFile=false"],
+                                cwd=sample_dir)
     if exit_code != 0:
         fail("build failed for %s" % config.build, exit_code)
 
